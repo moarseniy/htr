@@ -12,7 +12,7 @@ if [[ -f "$TRAIN_ENV" ]]; then
   set +a
 fi
 
-: "${QWEN_TRAIN_MODEL_DIR:?Set QWEN_TRAIN_MODEL_DIR to the local BF16 Qwen3.5-27B checkpoint}"
+: "${QWEN_TRAIN_MODEL_DIR:?Set QWEN_TRAIN_MODEL_DIR to the local non-quantized Qwen3.5-9B checkpoint}"
 : "${QWEN_HRT_TRAIN_DATA:?Set QWEN_HRT_TRAIN_DATA to the converted train JSONL}"
 : "${QWEN_HRT_OUTPUT_DIR:?Set QWEN_HRT_OUTPUT_DIR to a new output directory}"
 
@@ -25,9 +25,17 @@ if [[ ! -f "$QWEN_HRT_TRAIN_DATA" ]]; then
   exit 2
 fi
 if [[ "$QWEN_TRAIN_MODEL_DIR" =~ [Ff][Pp]8 ]]; then
-  echo "Use the BF16 Qwen3.5-27B checkpoint for this pilot, not the FP8 inference checkpoint." >&2
+  echo "This LoRA pilot expects the non-quantized Qwen3.5-9B checkpoint, not FP8 weights." >&2
   exit 2
 fi
+python - "$QWEN_TRAIN_MODEL_DIR/config.json" <<'PY'
+import json
+import sys
+
+config = json.load(open(sys.argv[1], encoding="utf-8"))
+if config.get("quantization_config"):
+    raise SystemExit("The local checkpoint is quantized; this simple PEFT LoRA script needs non-quantized weights.")
+PY
 
 export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0,1}"
 export NPROC_PER_NODE="${NPROC_PER_NODE:-2}"
