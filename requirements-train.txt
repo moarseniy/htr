@@ -1,10 +1,12 @@
 # Separate training environment. PyTorch wheels are available locally.
 --find-links /home/mokin-a/wheels/
+# Mirror-compatible Qwen3.5 SFT stack: datasets 3.6.0 and Transformers 5.16.1 are available internally.
 torch==2.14.1
 torchvision==0.29.2
-transformers==5.20.2
+transformers==5.16.1
 accelerate==1.15.0
-Pillow==12.3.0
+datasets==3.6.0
+Pillow==12.0.0
 flash-linear-attention==0.5.2
 qwen-vl-utils>=0.0.14
-ms-swift==4.6.1
+ms-swift==4.5.3

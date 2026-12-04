@@ -176,8 +176,8 @@ Copy these files from the development workspace to `~/proj/htr-main` on the work
 
 ```bash
 cd ~/proj/htr-main
-conda create -n htr-train python=3.12 -y
-conda activate htr-train
+conda create -n htr-train312 python=3.12 -y
+conda activate htr-train312
 python -m pip install -r requirements-train.txt
 
 python prepare_school_notebooks.py \
