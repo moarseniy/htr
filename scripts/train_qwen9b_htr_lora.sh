@@ -43,7 +43,8 @@ export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:T
 
 swift sft \
   --model "$QWEN_TRAIN_MODEL_DIR" \
-  --train_type lora \
+  --tuner_type lora \
+  --check_model false \
   --dataset "$QWEN_HRT_TRAIN_DATA" \
   --torch_dtype bfloat16 \
   --tuner_backend peft \
