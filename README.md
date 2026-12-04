@@ -195,7 +195,7 @@ nvidia-smi
 bash scripts/train_qwen9b_htr_lora.sh
 ```
 
-The SFT converter rejects rows outside the `train` split and verifies every image path. The pilot runs one epoch with LoRA, BF16, two GPUs, batch size 1 per GPU, gradient accumulation 8, gradient checkpointing, and FSDP2. It writes the adapter under `QWEN_HRT_OUTPUT_DIR` and creates a `last` checkpoint link.
+The SFT converter rejects rows outside the `train` split and verifies every image path. The pilot runs one epoch with LoRA, BF16, two GPUs, batch size 1 per GPU, gradient accumulation 8, gradient checkpointing, and FSDP2. It writes adapter checkpoints under `QWEN_HRT_OUTPUT_DIR`; the export script selects the latest `checkpoint-*` directory.
 
 After training, export a merged copy for the existing benchmark:
 

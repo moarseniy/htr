@@ -61,7 +61,6 @@ swift sft \
   --fsdp fsdp2 \
   --save_steps 50 \
   --save_total_limit 2 \
-  --create_checkpoint_symlink true \
   --logging_steps 10 \
   --add_version false \
   --output_dir "$QWEN_HRT_OUTPUT_DIR"
