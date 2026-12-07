@@ -4,7 +4,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 
-TRAIN_ENV="${QWEN_HRT_ENV_FILE:-configs/qwen-htr-train.env}"
+TRAIN_ENV="${QWEN_HTR_ENV_FILE:-configs/qwen-htr-train.env}"
 if [[ -f "$TRAIN_ENV" ]]; then
   set -a
   # shellcheck disable=SC1090
@@ -13,15 +13,15 @@ if [[ -f "$TRAIN_ENV" ]]; then
 fi
 
 : "${QWEN_TRAIN_MODEL_DIR:?Set QWEN_TRAIN_MODEL_DIR to the local non-quantized Qwen3.5-9B checkpoint}"
-: "${QWEN_HRT_TRAIN_DATA:?Set QWEN_HRT_TRAIN_DATA to the converted train JSONL}"
-: "${QWEN_HRT_OUTPUT_DIR:?Set QWEN_HRT_OUTPUT_DIR to a new output directory}"
+: "${QWEN_HTR_TRAIN_DATA:?Set QWEN_HTR_TRAIN_DATA to the converted train JSONL}"
+: "${QWEN_HTR_OUTPUT_DIR:?Set QWEN_HTR_OUTPUT_DIR to a new output directory}"
 
 if [[ ! -f "$QWEN_TRAIN_MODEL_DIR/config.json" ]]; then
   echo "Model directory is missing config.json: $QWEN_TRAIN_MODEL_DIR" >&2
   exit 2
 fi
-if [[ ! -f "$QWEN_HRT_TRAIN_DATA" ]]; then
-  echo "Training JSONL not found: $QWEN_HRT_TRAIN_DATA" >&2
+if [[ ! -f "$QWEN_HTR_TRAIN_DATA" ]]; then
+  echo "Training JSONL not found: $QWEN_HTR_TRAIN_DATA" >&2
   exit 2
 fi
 if [[ "$QWEN_TRAIN_MODEL_DIR" =~ [Ff][Pp]8 ]]; then
@@ -45,7 +45,7 @@ swift sft \
   --model "$QWEN_TRAIN_MODEL_DIR" \
   --tuner_type lora \
   --check_model false \
-  --dataset "$QWEN_HRT_TRAIN_DATA" \
+  --dataset "$QWEN_HTR_TRAIN_DATA" \
   --torch_dtype bfloat16 \
   --tuner_backend peft \
   --per_device_train_batch_size 1 \
@@ -58,9 +58,8 @@ swift sft \
   --target_modules all-linear \
   --max_length 16384 \
   --gradient_checkpointing true \
-  --fsdp fsdp2 \
   --save_steps 50 \
   --save_total_limit 2 \
   --logging_steps 10 \
   --add_version false \
-  --output_dir "$QWEN_HRT_OUTPUT_DIR"
+  --output_dir "$QWEN_HTR_OUTPUT_DIR"
