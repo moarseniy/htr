@@ -107,6 +107,6 @@ megatron sft \
   --logging_steps "$LOGGING_STEPS" \
   --dataloader_num_workers 4 \
   --dataset_num_proc 4 \
-  --attention_backend flash \
+  --attention_backend unfused \
   --mtp_num_layers 1 \
   --output_dir "$OUTPUT_PATH"
