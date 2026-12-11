@@ -2,6 +2,10 @@
 
 The benchmark compares full-page OCR predictions with Label Studio ground truth using CER/WER and reports processing throughput. It does not segment pages or alter image resolution.
 
+## Synthetic data for mixed A4 documents
+
+The current comparison of page-level synthetic generation methods, reproduction notes, and the local A4 page compositor are documented in [research/synthetic_a4/README.md](research/synthetic_a4/README.md).
+
 ## Backends
 
 - `chandra-vllm`: Chandra OCR 2 through its OpenAI-compatible vLLM endpoint, with Chandra image and output helpers.
