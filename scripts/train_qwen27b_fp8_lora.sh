@@ -33,6 +33,18 @@ DATA_PATH="$QWEN27B_SFT_DATA"
 OUTPUT_PATH="$QWEN27B_LORA_OUTPUT_DIR"
 SAVE_STEPS="${QWEN27B_SAVE_STEPS:-50}"
 LOGGING_STEPS="${QWEN27B_LOGGING_STEPS:-10}"
+RESUME_ARGS=()
+if [[ -n "${QWEN27B_MCORE_RESUME_DIR:-}" ]]; then
+  if [[ ! -d "$QWEN27B_MCORE_RESUME_DIR/iter_0000350" ]]; then
+    echo "Resume checkpoint is missing iter_0000350: $QWEN27B_MCORE_RESUME_DIR" >&2
+    exit 2
+  fi
+  RESUME_ARGS+=(--mcore_model "$QWEN27B_MCORE_RESUME_DIR")
+  RESUME_ARGS+=(--mcore_adapter "$QWEN27B_MCORE_RESUME_DIR")
+  RESUME_ARGS+=(--finetune false)
+else
+  RESUME_ARGS+=(--finetune true)
+fi
 
 if [[ "${QWEN27B_FP8_SMOKE:-0}" == "1" ]]; then
   DATA_PATH="$(mktemp /tmp/qwen27b-school-smoke.XXXXXX.jsonl)"
@@ -74,6 +86,7 @@ megatron sft \
   --model "$QWEN27B_FP8_MODEL_DIR" \
   --dataset "$DATA_PATH" \
   --check_model false \
+  --merge_lora false \
   --tuner_type lora \
   --lora_rank "${QWEN27B_LORA_RANK:-16}" \
   --lora_alpha "${QWEN27B_LORA_ALPHA:-32}" \
@@ -109,4 +122,5 @@ megatron sft \
   --dataset_num_proc 4 \
   --attention_backend unfused \
   --mtp_num_layers 1 \
-  --output_dir "$OUTPUT_PATH"
+  --output_dir "$OUTPUT_PATH" \
+  "${RESUME_ARGS[@]}"
