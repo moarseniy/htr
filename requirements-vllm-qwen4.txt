@@ -1,0 +1,3 @@
+# Install this only in the dedicated Qwen4/vLLM server environment with uv.
+# Qwen4 needs vLLM nightly (>=0.36 support); do not install from plain PyPI/pip.
+vllm

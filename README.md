@@ -6,6 +6,10 @@ The benchmark compares full-page OCR predictions with Label Studio ground truth 
 
 The current comparison of page-level synthetic generation methods, reproduction notes, and the local A4 page compositor are documented in [research/synthetic_a4/README.md](research/synthetic_a4/README.md).
 
+## Experiment results
+
+The chronological experiment log, including baseline and fine-tuning results, is maintained in [EXPERIMENTS.md](EXPERIMENTS.md). Aggregate CER/WER and per-page averages are labeled separately there; runs are compared directly only when they use the same evaluation manifest.
+
 ## Backends
 
 - `chandra-vllm`: Chandra OCR 2 through its OpenAI-compatible vLLM endpoint, with Chandra image and output helpers.
@@ -73,6 +77,46 @@ CUDA_VISIBLE_DEVICES=0,1 vllm serve "$QWEN_MODEL_DIR" \
 
 python fullpage_ocr_benchmark.py run --config configs/qwen-full.json
 ```
+
+## Qwen4 baseline
+
+The Qwen4 baseline uses the FP8 [`Qwen/Qwen4-35B-A3B-FP8` checkpoint](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8) on the same 174-page manifest as the existing Qwen3.5 and Qwen3.8 FP8 experiments in `results/experiments`. The config pins the manifest SHA256 (`a605372e…bd91552`) and stops if `HTR_MANIFEST` points to another dataset. Prompt, FP8 precision, batch size, loop detection/retry, and 12,288-token output ceiling match the earlier Qwen runs. Its decoding setting is `reasoning_effort=off`; output goes to `runs/qwen4-original174`.
+
+Qwen4 currently needs the dedicated [vLLM image](https://github.com/vllm-project/vllm/blob/main/recipes/models/Qwen/Qwen4-35B-A3B.yaml); the Qwen4 recipe calls for a nightly build rather than a standard pip release. The launcher keeps that runtime separate from the benchmark Python environment and raises the first-start timeout for Blackwell kernel compilation:
+
+```bash
+bash scripts/serve_qwen4.sh
+```
+
+If vLLM needs to run in a separate Python environment instead, install only its server dependencies into a fresh venv. Qwen4 needs the nightly wheel, so use `uv` with the vLLM nightly index; the vLLM wheel supplies its compatible PyTorch stack. Do not mix this environment with `requirements.txt` or `requirements-train.txt`.
+
+```bash
+uv venv --python 3.12 .venv-vllm-qwen4
+source .venv-vllm-qwen4/bin/activate
+uv pip install --torch-backend=auto \
+  --extra-index-url https://wheels.vllm.ai/nightly \
+  -r requirements-vllm-qwen4.txt
+bash scripts/serve_qwen4_native.sh
+```
+
+The vLLM docs recommend `uv` for nightly indexes because plain `pip` can select a stable PyPI build instead of the nightly. The current NVIDIA nightly wheel uses CUDA 13.2; check the host driver before using the native venv. The Docker launcher avoids this Python/CUDA dependency resolution.
+
+On the machine that has the manifest and image files, use the existing benchmark environment, load `HTR_MANIFEST` from `configs/local.env`, then run the client:
+
+```bash
+set -a
+source configs/local.env
+set +a
+python fullpage_ocr_benchmark.py run --config configs/qwen4-original174.json
+```
+
+To compare the aggregate CER/WER and throughput with the earlier experiment summaries:
+
+```bash
+python scripts/compare_experiment_summaries.py results/experiments runs/qwen4-original174
+```
+
+The launcher binds the API to localhost on port 8002. If the benchmark client runs on a different machine from the GPU server, forward that port with SSH and keep the config endpoint at `127.0.0.1:8002`. The FP8 checkpoint has about 40 GB of GPU weights and uses about 21 GB of host RAM for its n-gram table, plus runtime headroom; keep at least 60 GB free in the model cache. Two Blackwell GPUs have ample memory for this setup. The first server start downloads the checkpoint and may compile kernels for several minutes.
 
 Each JSON file contains the endpoint, batch size, retry policy, repetition controls, and output folder. `HTR_MANIFEST` selects the same validation manifest for each run; the runner evaluates every row in it. Change values in a JSON file when you want a different setup; the model checkpoint path is used by the separate vLLM server, while the `model` field here is the server's served name.
 

@@ -289,7 +289,11 @@ class OpenAIBackend:
             "frequency_penalty": self.args.frequency_penalty,
             "presence_penalty": self.args.presence_penalty,
         }
-        if not self.args.allow_thinking and "qwen" in self.args.model.lower():
+        if self.args.qwen_reasoning_effort is not None and "qwen" in self.args.model.lower():
+            extra_body["chat_template_kwargs"] = {
+                "reasoning_effort": self.args.qwen_reasoning_effort,
+            }
+        elif not self.args.allow_thinking and "qwen" in self.args.model.lower():
             extra_body["chat_template_kwargs"] = {"enable_thinking": False}
         if self.repetition_detection_enabled:
             extra_body["repetition_detection"] = {
@@ -729,6 +733,7 @@ def summarize_successes(rows: list[dict], expected_pages: int) -> dict:
 RUN_CONFIG_DEFAULTS = {
     "backend": "chandra-vllm",
     "manifest": None,
+    "expected_manifest_sha256": None,
     "model": None,
     "chandra_prompt_type": "ocr_layout",
     "batch_size": 8,
@@ -751,6 +756,7 @@ RUN_CONFIG_DEFAULTS = {
     "max_tokens": None,
     "timeout": 600,
     "allow_thinking": False,
+    "qwen_reasoning_effort": None,
     "check_images": False,
     "fsync": False,
 }
@@ -782,6 +788,11 @@ def apply_run_config(args, parser):
         parser.error("Set manifest in the JSON config or pass --manifest")
     if not values["output"]:
         parser.error("Set output in the JSON config or pass --output")
+    expected_manifest_sha256 = values["expected_manifest_sha256"]
+    if expected_manifest_sha256 is not None and (
+            not isinstance(expected_manifest_sha256, str)
+            or not re.fullmatch(r"[0-9a-fA-F]{64}", expected_manifest_sha256)):
+        parser.error("expected_manifest_sha256 must be a 64-character hexadecimal SHA256")
 
     relative_to = config_path.parent if config_path else Path.cwd()
     for key in ("manifest", "output"):
@@ -829,6 +840,11 @@ def apply_run_config(args, parser):
     for key in ("disable_repetition_detection", "allow_thinking", "check_images", "fsync"):
         if not isinstance(values[key], bool):
             parser.error(f"{key} must be true or false")
+    qwen_reasoning_effort = values["qwen_reasoning_effort"]
+    if qwen_reasoning_effort is not None and (
+            not isinstance(qwen_reasoning_effort, str)
+            or qwen_reasoning_effort not in {"off", "low", "high", "xhigh"}):
+        parser.error("qwen_reasoning_effort must be one of: off, low, high, xhigh")
     if config_path:
         values["config_file"] = str(config_path)
     args.__dict__.update(values)
@@ -836,6 +852,11 @@ def apply_run_config(args, parser):
 
 def run(args):
     manifest = Path(args.manifest).expanduser().resolve()
+    manifest_sha256 = digest_file(manifest)
+    if args.expected_manifest_sha256 and manifest_sha256.lower() != args.expected_manifest_sha256.lower():
+        raise ValueError(
+            f"Manifest SHA256 mismatch: expected {args.expected_manifest_sha256}, got {manifest_sha256}"
+        )
     data = read_jsonl(manifest)
     selected = data
     if args.limit is not None:
@@ -850,7 +871,7 @@ def run(args):
     config_path = run_dir / "run_config.json"
     config = {
         "schema_version": 4,
-        "manifest_sha256": digest_file(manifest),
+        "manifest_sha256": manifest_sha256,
         "limit": args.limit,
         "backend": args.backend,
         "model": args.model,
@@ -886,6 +907,8 @@ def run(args):
         "prompt": PROMPT if args.backend == "openai" else "chandra SDK built-in prompt",
         "timing": "batch wall time; seconds per page and sample are amortized throughput times",
     }
+    if args.backend == "openai" and args.qwen_reasoning_effort is not None:
+        config["qwen_reasoning_effort"] = args.qwen_reasoning_effort
     if config_path.exists():
         old = json.loads(config_path.read_text(encoding="utf-8"))
         if old != config:
@@ -1268,6 +1291,8 @@ def parser_factory():
                    help="Output ceiling (defaults: 4096 for Chandra, 12288 for Qwen)")
     p.add_argument("--timeout", type=float)
     p.add_argument("--allow-thinking", action="store_true", default=None)
+    p.add_argument("--qwen-reasoning-effort", choices=["off", "low", "high", "xhigh"],
+                   help="Qwen chat-template reasoning effort; for example, off for OCR")
     p.add_argument("--check-images", action="store_true", default=None,
                    help="SHA256 verify images against manifest")
     p.add_argument("--fsync", action="store_true", default=None,
