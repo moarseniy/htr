@@ -82,24 +82,18 @@ python fullpage_ocr_benchmark.py run --config configs/qwen-full.json
 
 The Qwen4 baseline uses the FP8 [`Qwen/Qwen4-35B-A3B-FP8` checkpoint](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8) on the same 174-page manifest as the existing Qwen3.5 and Qwen3.8 FP8 experiments in `results/experiments`. The config pins the manifest SHA256 (`a605372e…bd91552`) and stops if `HTR_MANIFEST` points to another dataset. Prompt, FP8 precision, batch size, loop detection/retry, and 12,288-token output ceiling match the earlier Qwen runs. Its decoding setting is `reasoning_effort=off`; output goes to `runs/qwen4-original174`.
 
-Qwen4 currently needs the dedicated [vLLM image](https://github.com/vllm-project/vllm/blob/main/recipes/models/Qwen/Qwen4-35B-A3B.yaml); the Qwen4 recipe calls for a nightly build rather than a standard pip release. The launcher keeps that runtime separate from the benchmark Python environment and raises the first-start timeout for Blackwell kernel compilation:
+Qwen4 needs a vLLM nightly build, so install it into its own pyenv environment. `requirements-vllm-qwen4.txt` points to the local vLLM wheel and the exact `humming-kernels==0.1.21.post1` wheel required by its metadata; keep this environment separate from `requirements.txt` and `requirements-train.txt`. The commands below use the `pyenv-virtualenv` plugin.
 
 ```bash
-bash scripts/serve_qwen4.sh
-```
-
-If vLLM needs to run in a separate Python environment instead, install only its server dependencies into a fresh venv. Qwen4 needs the nightly wheel, so use `uv` with the vLLM nightly index; the vLLM wheel supplies its compatible PyTorch stack. Do not mix this environment with `requirements.txt` or `requirements-train.txt`.
-
-```bash
-uv venv --python 3.12 .venv-vllm-qwen4
-source .venv-vllm-qwen4/bin/activate
-uv pip install --torch-backend=auto \
-  --extra-index-url https://wheels.vllm.ai/nightly \
-  -r requirements-vllm-qwen4.txt
+pyenv install -s 3.12.12
+pyenv virtualenv 3.12.12 qwen4-vllm
+pyenv activate qwen4-vllm
+python -m pip install --upgrade pip
+python -m pip install -r requirements-vllm-qwen4.txt
 bash scripts/serve_qwen4_native.sh
 ```
 
-The vLLM docs recommend `uv` for nightly indexes because plain `pip` can select a stable PyPI build instead of the nightly. The current NVIDIA nightly wheel uses CUDA 13.2; check the host driver before using the native venv. The Docker launcher avoids this Python/CUDA dependency resolution.
+This installs the pinned NVIDIA CUDA 13.2 vLLM nightly wheel in the pyenv environment. The host driver must support that CUDA version. The first server startup may compile kernels for several minutes.
 
 On the machine that has the manifest and image files, use the existing benchmark environment, load `HTR_MANIFEST` from `configs/local.env`, then run the client:
 

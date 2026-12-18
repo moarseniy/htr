@@ -1,3 +1,4 @@
-# Install this only in the dedicated Qwen4/vLLM server environment with uv.
-# Qwen4 needs vLLM nightly (>=0.36 support); do not install from plain PyPI/pip.
-vllm
+# The vLLM wheel's metadata requires humming-kernels==0.1.21.post1.
+# This machine keeps the vLLM wheel in /home/mokin-a; install in the pyenv env.
+vllm @ file:///home/mokin-a/vllm-0.36.0rc1.dev284+g99330f377-cp311-abi3-manylinux_2_28_x86_64.whl
+humming-kernels[cu13] @ https://files.pythonhosted.org/packages/66/b5/204d66a033109664a0c7cfc2b8b3fa85d38e0f513d73c5563124b783314f/humming_kernels-0.1.21.post1-cp310-abi3-manylinux_2_28_x86_64.whl
