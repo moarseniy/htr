@@ -1,0 +1,41 @@
+"""Copy to StackMix-OCR/configs/a4mixed.py and register in configs/__init__.py."""
+
+import re
+
+from .base import BaseConfig
+
+
+RUSSIAN = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюя"
+LATIN = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+DIGITS = "0123456789"
+PUNCTUATION = " .,;:!?-—–()[]{}<>/\\@#%&+=_№«»„“”’…₽'\""
+A4_CHARS = "".join(sorted(set(RUSSIAN + LATIN + DIGITS + PUNCTUATION)))
+
+
+class A4MixedConfig(BaseConfig):
+    def __init__(
+        self,
+        data_dir,
+        image_w=512,
+        image_h=64,
+        dataset_name="a4mixed",
+        corpus_name="a4_hand_train.txt",
+        blank="ß",
+        **kwargs,
+    ):
+        super().__init__(
+            data_dir=data_dir,
+            dataset_name=dataset_name,
+            image_w=image_w,
+            image_h=image_h,
+            chars=A4_CHARS,
+            corpus_name=corpus_name,
+            blank=blank,
+            **kwargs,
+        )
+
+    def preprocess(self, text):
+        return re.sub(r"\s+", " ", text.strip())
+
+    def postprocess(self, text):
+        return re.sub(r"\s+", " ", text.strip())

@@ -7,11 +7,11 @@ StackMix собирает новые слова и строки из изобр�
 ~~~bash
 git clone https://github.com/ai-forever/StackMix-OCR.git
 cd StackMix-OCR
-python -m pip install -r requirements.txt
-python scripts/download_dataset.py --dataset_name=hkr
+python -m pip install -r requirements.txt \
+  -f https://download.pytorch.org/whl/torch_stable.html
 ~~~
 
-Для собственного набора подготовьте изображения строк и marking.csv с полями sample_id, path, stage (train/valid/test), text. В StackMix используйте только train фрагменты для генерации.
+Для целевой A4 задачи настройка и команды идут в [плане StackMix](PLAN.md). Нужен отдельный набор рукописных line-crops: копировать HKR как target dataset не нужно. В репозитории есть шаблон marking.csv с полями sample_id, path, stage (train/valid/test), text.
 
 Повторите этапы из официального README: обучите базовый распознаватель, создайте all_char_masks.py через prepare_char_masks.py, затем запустите jupyters/usage_stackmix.ipynb для генерации. В README репозитория есть команды обучения и evaluation.
 
@@ -24,3 +24,7 @@ python scripts/download_dataset.py --dataset_name=hkr
 Ограничения: это не новая рука/стиль, а перестановка фрагментов существующего train handwriting; видимые стыки и утрата естественной связности надо отфильтровать.
 
 Источники: [код и ноутбук](https://github.com/ai-forever/StackMix-OCR), [статья](https://arxiv.org/abs/2108.11667), [русскоязычное сравнение](https://www.ispras.ru/proceedings/docs/2023/35/2/isp_35_2023_2_19.pdf).
+
+## План пилота для A4
+
+Подробные этапы, входной формат, команды, gates и сравнение Qwen вариантов описаны в [PLAN.md](PLAN.md).

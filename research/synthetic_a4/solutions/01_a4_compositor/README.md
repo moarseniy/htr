@@ -36,7 +36,7 @@ python research/synthetic_a4/solutions/01_a4_compositor/render_a4.py \
 
 Координаты x_mm, y_mm и width_mm задаются в миллиметрах. Если фон — готовый бланк с уже напечатанными подписями полей, задайте background, а такие блоки опишите с render=false, include_in_gt=true. Тогда они войдут в gt без повторной отрисовки.
 
-Размер страницы — 210×297 мм; по умолчанию 300 dpi. Каждый выходной PNG сопровождается JSONL-манифестом с task_id, image, image_sha256, gt, source_split=train и фактической долей рукописных символов. Манифест можно использовать в prepare_qwen_sft.py.
+Размер страницы — 210×297 мм; по умолчанию 300 dpi. Каждый выходной PNG сопровождается JSONL-манифестом с task_id, image, image_sha256, gt, source_split и фактической долей рукописных символов. По умолчанию source_split=train; для демонстраций и пилотов задайте другой split в input JSONL, чтобы случайно не включить их в SFT. Манифест можно использовать в prepare_qwen_sft.py, когда split=train.
 
 ## Проверка
 

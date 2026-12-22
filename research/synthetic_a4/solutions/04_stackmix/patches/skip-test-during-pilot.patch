@@ -1,0 +1,15 @@
+diff --git a/scripts/run_train.py b/scripts/run_train.py
+--- a/scripts/run_train.py
++++ b/scripts/run_train.py
+@@ -47,2 +47,4 @@
+     parser.add_argument('--use_pretrained_backbone', type=int, default=1)
++    parser.add_argument('--skip_test', type=int, default=0,
++                        help='Skip held-out test evaluation during exploratory runs.')
+     args = parser.parse_args()
+@@ -216,1 +218,5 @@
+-    time_inference = []
++    if args.skip_test:
++        experiment.destroy()
++        sys.exit(0)
++
++    time_inference = []

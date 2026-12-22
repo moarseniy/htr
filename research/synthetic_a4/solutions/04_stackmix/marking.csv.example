@@ -1,0 +1,5 @@
+sample_id,path,stage,text
+doc001_line001,a4mixed/images/doc001_line001.png,train,"Прошу предоставить копию договора"
+doc001_line002,a4mixed/images/doc001_line002.png,train,"от двадцать второго марта 2025 года"
+doc017_line001,a4mixed/images/doc017_line001.png,valid,"Заявление о выдаче справки"
+doc029_line001,a4mixed/images/doc029_line001.png,test,"Исправленный адрес получателя"
