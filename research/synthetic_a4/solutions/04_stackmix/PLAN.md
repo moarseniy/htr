@@ -168,3 +168,14 @@ python scripts/prepare_char_masks.py \
 ## Критерий готовности
 
 StackMix считается готовым к полноценному train run, когда line-crops и split-ы проверены, synthetic lines проходят независимую проверку текста, mixed A4 страницы имеют полный gt, а smoke-набор проходит существующий Qwen SFT converter и full-page OCR runner.
+
+## Smoke status — 2026-12-23
+
+- Pyenv `stackmix` imports StackMix with Python 3.8.20 and torch 1.6.0+cu101; CUDA is unavailable in this shell.
+- Ran a minimal assembly smoke with manually supplied handwriting tokens from the Scrawler A4 pilot: `350000`, a blank-space token, and `2019`. StackMix's own MWE tokenizer grouped the tokens and `run_stackmix` returned a 64-px handwritten line `350000 2019`.
+- Added StackMix-generated `2019` and `350000` fields to a printed contract table with the A4 Compositor; that page has two handwritten fields and is tagged `pilot`.
+- Output and runnable scripts: [StackMix fragment smoke](../../pilots/stackmix_smoke_2026-12-23/README.md).
+- Also exercised CTC on 17 Scrawler pilot line crops (14 train, 3 valid) in a temporary StackMix checkout. A one-epoch scratch run produced train CER 2.26 and valid CER 1.0; automatic mask generation returned 0 good masks and 14 bad. After 26 completed epochs of a 50-epoch scratch smoke, train CER remained 1.0, so that exploratory run was stopped. This tiny one-writer synthetic set is not enough to bootstrap useful alignment.
+- The assembly smoke tests fragment loading, MWE tokenization, and line assembly. It bypasses CTC-derived masks; the CTC smoke did not produce masks. Neither smoke validates target A4 quality.
+
+Next prerequisite: collect a sufficiently varied, accurately transcribed train line set from the target domain, fit a usable CTC recognizer, and produce non-empty `all_char_masks.json`. Then independently verify StackMix lines before building the full A4 document generator.

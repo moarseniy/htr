@@ -1,0 +1,15 @@
+{
+  "text": "350000 2019",
+  "generator": "StackMix",
+  "smoke_only": true,
+  "source_fragments": [
+    "/home/arseniy/dev/py_dev/htr/research/synthetic_a4/pilots/scrawler_a4_demo_2026-12-22/hand_lines/price.png",
+    "/home/arseniy/dev/py_dev/htr/research/synthetic_a4/pilots/scrawler_a4_demo_2026-12-22/hand_lines/year.png"
+  ],
+  "output_image": "/home/arseniy/dev/py_dev/htr/research/synthetic_a4/pilots/stackmix_smoke_2026-12-23/output/stackmix_350000_2019.png",
+  "image_shape": [
+    64,
+    366,
+    3
+  ]
+}

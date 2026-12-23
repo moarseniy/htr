@@ -335,9 +335,13 @@ def build_documents(count: int, seed: int, contract_fraction: float, styles: lis
     return docs
 
 
-def load_styles(repo: Path, style_paths: list[Path], style_texts: list[str]) -> list[StyleRef]:
+def load_styles(repo: Path, style_paths: list[Path], style_texts: list[str], demo_hwr200: bool = False) -> list[StyleRef]:
     if not style_paths:
+        if not demo_hwr200:
+            raise ValueError("Pass one or more --style-ref files, or explicitly opt into the bundled demo with --demo-hwr200")
         style_paths = [repo / "examples" / "ref_hwr200.npy"]
+    elif demo_hwr200:
+        raise ValueError("Use either --style-ref or --demo-hwr200, not both")
     if style_texts and len(style_texts) != len(style_paths):
         raise ValueError("Pass either zero --style-text values or one per --style-ref")
     styles = []
@@ -769,6 +773,7 @@ def image_block(line: PlannedLine, x: float, y: float, max_width: float, out_dir
 def make_style_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--style-ref", action="append", type=Path, default=[], help="Scrawler .npy reference; repeat for a writer pool")
     parser.add_argument("--style-text", action="append", default=[], help="Exact text for each --style-ref, in the same order")
+    parser.add_argument("--demo-hwr200", action="store_true", help="Explicitly use Scrawler's bundled HWR200 demo style (smoke only)")
 
 
 def make_plan_rows(docs: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -922,7 +927,7 @@ def main() -> None:
         if args.output_dir.exists():
             raise SystemExit(f"Output directory already exists: {args.output_dir}")
         args.output_dir.mkdir(parents=True)
-        styles = load_styles(scrawler_repo, args.style_ref, args.style_text)
+        styles = load_styles(scrawler_repo, args.style_ref, args.style_text, args.demo_hwr200)
         docs = build_documents(args.count, args.seed, args.contract_fraction, styles)
         summary = {
             "count": len(docs),
