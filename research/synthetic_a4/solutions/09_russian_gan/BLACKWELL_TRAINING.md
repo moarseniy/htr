@@ -29,6 +29,8 @@ The script writes labelled school_train, school_val, and school_test LMDBs, an u
 
 The Blackwell host is not mounted or remotely reachable from this session, so the full training job has not been started there. The complete transfer package contains 63,377 labelled school-train lines, 6,440 validation lines, 6,253 test lines, and the 18,765 unlabeled HWR200 lines listed above.
 
+Use the updated `train_scrabblegan_blackwell.py` wrapper. It buckets samples by image width before forming batches, reducing padding from long HWR200 lines. The bucket sampler is applied in-process; no upstream clone edits are needed for bucketing. The upstream `TextCollator` still needs the variable-height padding fix described in the workspace conversation, because 16–32 px HWR crops otherwise fail tensor assignment and become blank samples.
+
 The School Notebooks COCO annotations are parsed in memory; allow several GB of system RAM during preparation. The HWR200 page crops are processed with concurrent workers and streamed into LMDB.
 
 ## Train
