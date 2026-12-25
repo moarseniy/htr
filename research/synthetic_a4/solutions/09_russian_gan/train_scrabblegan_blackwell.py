@@ -157,6 +157,8 @@ def main():
     parser.add_argument("--print-freq", type=int, default=100)
     parser.add_argument("--no-grad-balance", action="store_true",
                         help="Disable ScrabbleGAN's adaptive OCR/adversarial gradient balancing")
+    parser.add_argument("--gb-alpha", type=float, default=1.0,
+                        help="Weight of the OCR loss; used directly when --no-grad-balance is set")
     parser.add_argument("--clip-grad", type=float, default=0.0,
                         help="Optional gradient norm clipping for the upstream model")
     parser.add_argument("--width-bucket-multiplier", type=int, default=64,
@@ -206,6 +208,7 @@ def main():
         "--num_workers", "4",
         "--niter", str(args.niter),
         "--niter_decay", str(args.niter_decay),
+        "--gb_alpha", str(args.gb_alpha),
         "--num_critic_train", str(args.num_critic_train),
         "--epoch_count", str(args.epoch_count),
         "--print_freq", str(args.print_freq),
